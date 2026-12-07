@@ -1,0 +1,92 @@
+
+============================================================================
+MAIN PROGRAM: FOUR CURVE-FITTING METHODS
+============================================================================
+
+1. LINEAR FIT (Normal Equations)
+Fitted equation: y = 2.1847x + 3.2771
+R-squared: 0.9667
+Observed x values: [ 1.     1.474  1.947  2.421  2.895  3.368  3.842  4.316  4.789  5.263
+  5.737  6.211  6.684  7.158  7.632  8.105  8.579  9.053  9.526 10.   ]
+Observed y values: [ 5.045  5.277  7.64  10.137  8.686  9.87  13.774 13.741 13.069 15.772
+ 15.447 16.628 18.873 16.825 18.292 21.22  21.728 24.903 24.254 24.682]
+
+2. QUADRATIC FIT
+Fitted equation: y = 1.5108x^2 + -2.0773x + 2.7127
+R-squared: 0.9765
+
+3. EXPONENTIAL FIT
+Fitted equation: y = 1.8999 * e^(0.8231x)
+R-squared: 0.9943
+
+4. POWER FIT
+Fitted equation: y = 2.0010 * x^2.0478
+R-squared: 0.9831
+
+============================================================================
+EXERCISE 1 AND 2: EFFECT OF LINEAR NOISE
+============================================================================
+Noise SD =   5: y = 2.4148x + 1.7845, R² = 0.7704
+Noise SD = 1.5: y = 2.5187x + 2.0125, R² = 0.9647
+Noise SD =   0: y = 2.5000x + 1.8000, R² = 1.0000
+Observation: higher noise produces more scatter and generally lowers R-squared.
+With zero noise, the generated points lie exactly on a straight line (R² = 1).
+
+============================================================================
+EXERCISE 3 AND 4: POLYNOMIAL DEGREE, UNDERFITTING AND OVERFITTING
+============================================================================
+Polynomial degree 1: training R² = 0.3787
+Polynomial degree 2: training R² = 0.9612
+Polynomial degree 15: training R² = 0.9704
+Degree 1: underfits the quadratic-shaped data.
+Degree 2: represents the underlying quadratic relationship.
+Degree 15: can fit noise and oscillate strongly; this is a warning sign of overfitting.
+
+============================================================================
+EXERCISE 5: EXPONENTIAL GROWTH VERSUS DECAY
+============================================================================
+Growth model: y = 2.0000 * e^(0.8000x)
+Decay model:  y = 2.0000 * e^(-0.8000x)
+At x = 3, growth value = 22.0464
+At x = 3, decay value = 0.1814
+Observation: a positive exponent coefficient produces growth; a negative one produces decay.
+
+============================================================================
+EXERCISE 6: CHANGE POWER EXPONENT FROM 2.3 TO 1
+============================================================================
+Original power model: y = 1.5 * x^2.3
+Modified power model: y = 1.5 * x^1 = 1.5x
+Observation: when the exponent is 1, the power model becomes a straight-line relationship.
+
+============================================================================
+EXERCISE 7: TRAINING AND TESTING DATASETS
+============================================================================
+Total observations: 80
+Training observations: 56 (70%)
+Testing observations: 24 (30%)
+Fitted training equation: y = 1.0189x² + -0.8200x + 2.6281
+Training R-squared: 0.8986
+Testing R-squared:  0.8210
+Interpretation: training R-squared measures fit on seen data; testing R-squared
+measures performance on unseen data and helps evaluate generalization.
+
+R-squared visual guide saved. R² closer to 1 indicates a stronger fit;
+R² around 0 indicates performance similar to predicting the mean (for this context).
+
+============================================================================
+PROGRAM COMPLETED
+============================================================================
+All plots have been saved in: /mnt/data/04-Curve-Fitting-Least-Squares/outputs
+Open the outputs folder to view the generated visualizations.
+
+ERRORS:
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
