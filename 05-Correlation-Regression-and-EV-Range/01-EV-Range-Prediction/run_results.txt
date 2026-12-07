@@ -1,0 +1,24 @@
+LAB PROGRAM 5: EV RANGE PREDICTION USING LINEAR REGRESSION
+--------------------------------------------------------------
+1. Pearson correlation coefficient: 0.999563
+2. Spearman rank correlation coefficient: 1.000000
+3. Interpretation: Battery charge and driving range have a very strong positive relationship.
+4. Model: Simple Linear Regression
+5. Regression equation: Range = 3.0224 * Charge + -0.9333
+6. Predicted driving range at 75% charge: 225.75 km
+8. Mean Squared Error (MSE): 6.5952
+   R-squared (R^2): 0.999126
+
+Observed data and fitted values:
+Charge= 10.0% | Actual=  28.0 km | Predicted=   29.29 km
+Charge= 20.0% | Actual=  62.0 km | Predicted=   59.52 km
+Charge= 30.0% | Actual=  87.0 km | Predicted=   89.74 km
+Charge= 40.0% | Actual= 123.0 km | Predicted=  119.96 km
+Charge= 50.0% | Actual= 148.0 km | Predicted=  150.19 km
+Charge= 60.0% | Actual= 182.0 km | Predicted=  180.41 km
+Charge= 70.0% | Actual= 208.0 km | Predicted=  210.64 km
+Charge= 80.0% | Actual= 245.0 km | Predicted=  240.86 km
+Charge= 90.0% | Actual= 268.0 km | Predicted=  271.08 km
+Charge=100.0% | Actual= 302.0 km | Predicted=  301.31 km
+
+Graphs saved in outputs/

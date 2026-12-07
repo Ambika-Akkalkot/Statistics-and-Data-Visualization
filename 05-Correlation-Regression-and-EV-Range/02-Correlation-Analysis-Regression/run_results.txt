@@ -1,0 +1,19 @@
+LAB PROGRAM 5: CORRELATION ANALYSIS & LINES OF REGRESSION
+----------------------------------------------------------------
+Pearson r (manual) = 0.998829
+Pearson r (SciPy)  = 0.998829, p=0.000000
+Y on X slope       = 4.6703
+X on Y slope       = 0.2136
+r^2                = 0.9977 (Pearson r squared = 0.9977)
+Line Y on X        = y = 4.6703x + 36.4066
+Line X on Y        = x = 0.2136y + -7.7600
+Predicted marks for 7.5 study hours = 71.43
+Spearman rho (manual) = 0.842424
+Spearman rho (SciPy)  = 0.842424
+Training-data MSE = 0.5121
+R-squared = 0.997660
+
+Interpretation: The study-hours and exam-marks data show a strong positive linear association.
+The two regression lines intersect at the mean point (7.30, 70.50).
+
+Graph saved in outputs/
