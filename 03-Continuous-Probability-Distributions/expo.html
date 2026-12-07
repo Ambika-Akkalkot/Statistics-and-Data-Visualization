@@ -1,0 +1,792 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exponential Distribution</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --ink:#30334a;--muted:#777b91;--purple:#8878d9;
+  --pink:#e99ab8;--blue:#83b9e8;--mint:#83cbb5;
+  --lavender:#f0edff;--rose:#fff0f5;--sky:#edf7ff;
+  --green:#eaf8f1;--border:#e9e8f1;
+  --shadow:0 8px 28px rgba(83,76,130,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#f8f8fc;color:var(--ink);
+  font-family:'DM Sans',sans-serif;line-height:1.6;
+}
+header{
+  padding:34px 7%;
+  background:linear-gradient(115deg,#f0edff,#fff0f5 55%,#edf7ff);
+  border-bottom:1px solid #eeedf5;
+}
+.header-inner{max-width:1200px;margin:auto}
+.eyebrow{
+  display:inline-block;padding:6px 13px;border-radius:30px;
+  background:#fff;color:#8878d9;font-size:12px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;
+}
+h1,h2,h3{font-family:'Manrope',sans-serif;line-height:1.25}
+h1{font-size:clamp(34px,5vw,52px);margin:15px 0 8px;font-weight:800}
+header p{color:#686b83;max-width:750px;margin:0;font-size:16px}
+main{max-width:1200px;margin:30px auto;padding:0 22px 60px}
+.section{margin:28px 0}
+.section-heading{margin-bottom:17px}
+.section-heading h2{font-size:23px;margin:0 0 5px}
+.section-heading p{color:var(--muted);margin:0;font-size:14px}
+.card{
+  background:white;border:1px solid var(--border);
+  border-radius:18px;padding:22px;box-shadow:var(--shadow);
+}
+.case-grid,.grid-2,.grid-3,.metrics,.input-grid{
+  display:grid;gap:17px;
+}
+.case-grid{grid-template-columns:1.4fr 1fr}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.case-card{background:linear-gradient(135deg,#fff,#f8f5ff)}
+.case-card h3{margin:0 0 10px;font-size:18px}
+.case-card p{color:#686b83;margin:0;font-size:14px}
+.spec{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:10px 0;border-bottom:1px solid #efedf5;font-size:14px
+}
+.spec:last-child{border:0}
+.spec strong{color:#6557aa;text-align:right}
+.tag{
+  display:inline-block;border-radius:8px;padding:4px 9px;
+  font-size:12px;font-weight:700;background:var(--lavender);color:#7767c5
+}
+.metric{padding:18px;border-radius:16px;border:1px solid transparent}
+.metric:nth-child(1){background:var(--lavender);border-color:#e5e0ff}
+.metric:nth-child(2){background:var(--rose);border-color:#f9e1eb}
+.metric:nth-child(3){background:var(--sky);border-color:#dceefa}
+.metric:nth-child(4){background:var(--green);border-color:#d9f0e4}
+.metric .label{font-size:12px;color:#73758b;font-weight:600}
+.metric .value{font-family:'Manrope';font-size:24px;font-weight:800;margin-top:5px}
+.metric .sub{font-size:11px;color:#85879a}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:#555970}
+input{
+  width:100%;padding:11px 12px;border:1px solid #e3e1ed;
+  border-radius:10px;background:#fcfcff;color:var(--ink);
+  font:500 14px 'DM Sans';outline:none;transition:.2s
+}
+input:focus{border-color:#9c8de4;box-shadow:0 0 0 3px #eeeaff}
+.field{margin-bottom:14px}
+button{
+  border:0;border-radius:10px;padding:11px 17px;
+  font:700 13px 'DM Sans';cursor:pointer;transition:.2s
+}
+button:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:#8878d9;color:white}
+.secondary{background:#f0edff;color:#7565bf}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chart-card h3{font-size:16px;margin:0 0 3px}
+.chart-card p{font-size:12px;color:var(--muted);margin:0 0 12px}
+canvas{width:100%;height:280px;display:block}
+.chart-note{font-size:12px;color:var(--muted);margin-top:8px}
+.result-list{display:grid;gap:11px}
+.result-row{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:11px 0;border-bottom:1px solid #f0eff5;font-size:13px
+}
+.result-row:last-child{border:0}
+.result-row strong{font-family:'Manrope';font-size:14px;text-align:right}
+.interpretation{
+  background:linear-gradient(120deg,#f1efff,#fff4f7);
+  border:1px solid #ebe5ff;border-radius:16px;padding:20px
+}
+.interpretation h3{margin:0 0 8px;font-size:17px}
+.interpretation p{margin:0;color:#656980;font-size:14px}
+.formula{
+  background:#faf9ff;padding:13px;border-radius:10px;
+  font-family:Georgia,serif;color:#6557aa;margin:9px 0;
+  font-size:15px;overflow-wrap:anywhere
+}
+.note{
+  background:#edf7ff;border:1px solid #dceefa;
+  border-radius:12px;padding:14px;color:#536c85;
+  font-size:13px;margin-top:14px
+}
+.warning{
+  display:none;padding:12px 14px;border-radius:10px;
+  background:#fff2e8;color:#a45b2b;font-size:13px;margin-top:14px
+}
+footer{text-align:center;color:#999bad;font-size:12px;padding:25px}
+@media(max-width:850px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .case-grid,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  header{padding:28px 6%}
+  main{padding:0 14px 40px}
+  .case-grid,.grid-2,.grid-3,.input-grid{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:17px}
+  canvas{height:240px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="eyebrow">Statistics & Data Visualization</span>
+    <h1>Exponential Distribution</h1>
+    <p>An interactive study of cloud request inter-arrival times using exponential probability distribution.</p>
+  </div>
+</header>
+
+<main>
+
+<!-- 01 CASE STUDY -->
+<section class="section">
+  <div class="section-heading">
+    <h2>01. Case Study: Cloud Request Inter-arrival Time</h2>
+    <p>Understanding the waiting time between incoming cloud requests.</p>
+  </div>
+
+  <div class="case-grid">
+    <div class="card case-card">
+      <h3>The Problem</h3>
+      <p>
+        A cloud service receives requests from users continuously. Assume that
+        requests arrive at an average rate of 12 requests per minute.
+        <br><br>
+        Individual requests do not necessarily arrive at equal time intervals.
+        Some requests may arrive very close together, while others may have a
+        longer gap between them.
+        <br><br>
+        We use the exponential distribution to model the waiting time between
+        two consecutive requests. We want to calculate the probability of
+        receiving the next request within a selected time or waiting longer.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Case Study Parameters</h3>
+      <div class="spec"><span>Arrival rate (λ)</span><strong>12 requests/minute</strong></div>
+      <div class="spec"><span>Rate per second</span><strong>0.2 requests/second</strong></div>
+      <div class="spec"><span>Mean inter-arrival time</span><strong>5 seconds</strong></div>
+      <div class="spec"><span>Distribution</span><strong>Exponential</strong></div>
+      <div class="spec"><span>Random variable</span><strong>Waiting time (T)</strong></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Model assumption:</strong> This model assumes a constant-rate
+    Poisson arrival process, where requests arrive independently at a
+    constant average rate. Inter-arrival time means the time between
+    consecutive arrivals. It is NOT the server response time.
+  </div>
+</section>
+
+<!-- 02 OBJECTIVES -->
+<section class="section">
+  <div class="section-heading">
+    <h2>02. Project Objectives</h2>
+    <p>What this interactive application helps us understand.</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <span class="tag">01 · Analyze</span>
+      <h3>Inter-arrival Time</h3>
+      <p class="chart-note">Understand the waiting time between two consecutive cloud requests.</p>
+    </div>
+    <div class="card">
+      <span class="tag">02 · Calculate</span>
+      <h3>Probability</h3>
+      <p class="chart-note">Calculate the probability of a request arriving within a time threshold or after it.</p>
+    </div>
+    <div class="card">
+      <span class="tag">03 · Explore</span>
+      <h3>Memoryless Property</h3>
+      <p class="chart-note">Understand why the future waiting time does not depend on how long we have already waited.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 INPUTS -->
+<section class="section">
+  <div class="section-heading">
+    <h2>03. Interactive Parameter Controls</h2>
+    <p>Change the arrival rate and time thresholds to explore the distribution.</p>
+  </div>
+
+  <div class="card">
+    <h3>Arrival and Waiting Time</h3>
+    <div class="input-grid">
+      <div class="field">
+        <label for="lambda">Arrival Rate (λ) — requests per minute</label>
+        <input id="lambda" type="number" min="0.000001" step="0.5" value="12">
+      </div>
+      <div class="field">
+        <label for="timeValue">Time Threshold (t) — seconds</label>
+        <input id="timeValue" type="number" min="0" step="0.5" value="3">
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button class="primary" onclick="calculate()">Update Analysis</button>
+      <button class="secondary" onclick="resetValues()">Reset to Default</button>
+    </div>
+
+    <div class="warning" id="warning"></div>
+
+    <div class="note">
+      The arrival rate is entered in requests per minute, but the waiting time
+      is entered in seconds. The application automatically converts the rate
+      into requests per second before calculating probabilities.
+    </div>
+  </div>
+</section>
+
+<!-- 04 CONDITIONAL PROBABILITY INPUTS -->
+<section class="section">
+  <div class="section-heading">
+    <h2>04. Memoryless Property: Conditional Probability</h2>
+    <p>Compare two waiting-time thresholds to calculate a conditional probability.</p>
+  </div>
+
+  <div class="card">
+    <div class="input-grid">
+      <div class="field">
+        <label for="t1">First Waiting Time (t₁) — seconds</label>
+        <input id="t1" type="number" min="0" step="0.5" value="3">
+      </div>
+      <div class="field">
+        <label for="t2">Second Waiting Time (t₂) — seconds</label>
+        <input id="t2" type="number" min="0" step="0.5" value="8">
+      </div>
+    </div>
+    <div class="note">
+      Enter t₂ greater than or equal to t₁. The calculation finds the
+      probability that the total waiting time exceeds t₂, given that it
+      has already exceeded t₁.
+    </div>
+  </div>
+</section>
+
+<!-- 05 DASHBOARD -->
+<section class="section">
+  <div class="section-heading">
+    <h2>05. Statistical Results Dashboard</h2>
+    <p>Live results based on your selected arrival rate and time threshold.</p>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="label">Mean Inter-arrival Time</div>
+      <div class="value" id="meanTime">5 sec</div>
+      <div class="sub">1 / λ</div>
+    </div>
+    <div class="metric">
+      <div class="label">Variance</div>
+      <div class="value" id="variance">25 sec²</div>
+      <div class="sub">1 / λ²</div>
+    </div>
+    <div class="metric">
+      <div class="label">Request Within t</div>
+      <div class="value" id="withinTime">45.12%</div>
+      <div class="sub">P(T ≤ t)</div>
+    </div>
+    <div class="metric">
+      <div class="label">Wait Longer Than t</div>
+      <div class="value" id="longerTime">54.88%</div>
+      <div class="sub">P(T > t)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 GRAPHS -->
+<section class="section">
+  <div class="section-heading">
+    <h2>06. Graphical Visualization</h2>
+    <p>The exponential probability density curve updates as you change λ and t.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card chart-card">
+      <h3>Probability Density Function (PDF)</h3>
+      <p>Exponential density curve with the probability regions shaded.</p>
+      <canvas id="pdfChart"></canvas>
+      <div class="chart-note">
+        Lavender: P(T ≤ t) · Pink: P(T > t) · Dashed line: selected threshold
+      </div>
+    </div>
+    <div class="card chart-card">
+      <h3>Cumulative Distribution Function (CDF)</h3>
+      <p>Shows how cumulative probability increases with waiting time.</p>
+      <canvas id="cdfChart"></canvas>
+      <div class="chart-note">Blue: cumulative probability · Pink: selected time</div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 PROBABILITY -->
+<section class="section">
+  <div class="section-heading">
+    <h2>07. Probability Analysis</h2>
+    <p>Calculated probabilities and statistical measures with consistent units.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Waiting Time Probabilities</h3>
+      <div class="result-list">
+        <div class="result-row"><span>P(T ≤ t) — Request arrives within t</span><strong id="pWithin">45.12%</strong></div>
+        <div class="result-row"><span>P(T &gt; t) — Wait longer than t</span><strong id="pLonger">54.88%</strong></div>
+        <div class="result-row"><span>PDF f(t) — Density at t</span><strong id="pDensity">0.110 per sec</strong></div>
+        <div class="result-row"><span>Mean inter-arrival time</span><strong id="meanResult">5 sec</strong></div>
+        <div class="result-row"><span>Variance of inter-arrival time</span><strong id="varianceResult">25 sec²</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Conditional Probability</h3>
+      <div class="result-list">
+        <div class="result-row"><span>First threshold (t₁)</span><strong id="firstTime">3 sec</strong></div>
+        <div class="result-row"><span>Second threshold (t₂)</span><strong id="secondTime">8 sec</strong></div>
+        <div class="result-row"><span>P(T &gt; t₁)</span><strong id="firstSurvival">54.88%</strong></div>
+        <div class="result-row"><span>P(T &gt; t₂)</span><strong id="secondSurvival">20.19%</strong></div>
+        <div class="result-row"><span>P(T &gt; t₂ | T &gt; t₁)</span><strong id="conditional">36.79%</strong></div>
+      </div>
+      <div class="formula">
+        P(T &gt; t₂ | T &gt; t₁) = exp[−λ(t₂ − t₁)]
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 MEMORYLESS -->
+<section class="section">
+  <div class="section-heading">
+    <h2>08. Understanding the Memoryless Property</h2>
+    <p>A key property of the exponential distribution.</p>
+  </div>
+
+  <div class="interpretation">
+    <h3>What does memoryless mean?</h3>
+    <p>
+      Imagine that a cloud service has already waited 3 seconds for the next
+      request, but no request has arrived yet. The probability of waiting
+      another 5 seconds is the same as the probability of waiting 5 seconds
+      from the beginning.
+      <br><br>
+      In simple words, the time already spent waiting does not change the
+      probability distribution of the remaining waiting time. The process
+      does not remember the previous waiting period.
+    </p>
+    <div class="formula">
+      P(T &gt; t₁ + s | T &gt; t₁) = P(T &gt; s)
+    </div>
+  </div>
+</section>
+
+<!-- 09 INTERPRETATION -->
+<section class="section">
+  <div class="section-heading">
+    <h2>09. Result Interpretation</h2>
+    <p>What do the results tell us about cloud request arrivals?</p>
+  </div>
+  <div class="interpretation">
+    <h3>Statistical Interpretation</h3>
+    <p id="interpretation">
+      At an average rate of 12 requests per minute, the mean inter-arrival
+      time is 5 seconds. For a 3-second threshold, the probability of
+      receiving a request within that time is approximately 45.12%.
+    </p>
+  </div>
+</section>
+
+<!-- 10 THEORY -->
+<section class="section">
+  <div class="section-heading">
+    <h2>10. Statistical Concepts Used</h2>
+    <p>The mathematical concepts behind this application.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Exponential Distribution</h3>
+      <p class="chart-note">
+        A continuous probability distribution used to model waiting times
+        between independent events occurring at a constant average rate.
+      </p>
+      <div class="formula">T ~ Exponential(λ)</div>
+
+      <h3>Probability Density Function</h3>
+      <div class="formula">f(t) = λe<sup>−λt</sup>, t ≥ 0</div>
+
+      <h3>Cumulative Distribution Function</h3>
+      <div class="formula">F(t) = 1 − e<sup>−λt</sup></div>
+    </div>
+
+    <div class="card">
+      <h3>Mean Inter-arrival Time</h3>
+      <div class="formula">E(T) = 1 / λ</div>
+
+      <h3>Variance</h3>
+      <div class="formula">Var(T) = 1 / λ²</div>
+
+      <h3>Survival Probability</h3>
+      <div class="formula">P(T &gt; t) = e<sup>−λt</sup></div>
+
+      <h3>Memoryless Property</h3>
+      <div class="formula">
+        P(T &gt; t₁+s | T &gt; t₁) = P(T &gt; s)
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Exponential Distribution · Interactive Statistical Case Study · Cloud Request Inter-arrival Time
+</footer>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const defaults = {
+  lambda:12,
+  timeValue:3,
+  t1:3,
+  t2:8
+};
+
+function pct(x){
+  return (x*100).toFixed(3)+"%";
+}
+
+function fmt(x,d=4){
+  return Number(x).toFixed(d);
+}
+
+function calculate(){
+  const lambdaPerMinute = Number($("lambda").value);
+  const t = Number($("timeValue").value);
+  const t1 = Number($("t1").value);
+  const t2 = Number($("t2").value);
+  const warning = $("warning");
+
+  // Input validation
+  if(
+    !Number.isFinite(lambdaPerMinute) ||
+    !Number.isFinite(t) ||
+    !Number.isFinite(t1) ||
+    !Number.isFinite(t2) ||
+    lambdaPerMinute <= 0 ||
+    t < 0 ||
+    t1 < 0 ||
+    t2 < 0
+  ){
+    warning.style.display="block";
+    warning.textContent =
+      "Invalid input. Arrival rate must be positive, and all time values must be zero or greater.";
+    return;
+  }
+
+  if(t2 < t1){
+    warning.style.display="block";
+    warning.textContent =
+      "Invalid conditional probability inputs. The second threshold t₂ must be greater than or equal to the first threshold t₁.";
+    return;
+  }
+
+  if(lambdaPerMinute > 1000000){
+    warning.style.display="block";
+    warning.textContent =
+      "Please enter a smaller arrival rate for a meaningful visualization.";
+    return;
+  }
+
+  warning.style.display="none";
+
+  // Convert arrival rate from requests/minute to requests/second.
+  const lambda = lambdaPerMinute/60;
+
+  // Mean and variance, both in consistent seconds units.
+  const mean = 1/lambda;
+  const variance = 1/(lambda*lambda);
+
+  // Probability calculations.
+  const pWithin = 1-Math.exp(-lambda*t);
+  const pLonger = Math.exp(-lambda*t);
+
+  // PDF density is measured per second.
+  const density = lambda*Math.exp(-lambda*t);
+
+  // Conditional probability.
+  const survivalT1 = Math.exp(-lambda*t1);
+  const survivalT2 = Math.exp(-lambda*t2);
+
+  // Memoryless property: exp(-lambda * (t2 - t1)).
+  const conditional = Math.exp(-lambda*(t2-t1));
+
+  // Dashboard
+  $("meanTime").textContent = fmt(mean,3)+" sec";
+  $("variance").textContent = fmt(variance,3)+" sec²";
+  $("withinTime").textContent = pct(pWithin);
+  $("longerTime").textContent = pct(pLonger);
+
+  // Probability results
+  $("pWithin").textContent = pct(pWithin);
+  $("pLonger").textContent = pct(pLonger);
+  $("pDensity").textContent = fmt(density,5)+" sec⁻¹";
+  $("meanResult").textContent = fmt(mean,3)+" sec";
+  $("varianceResult").textContent = fmt(variance,3)+" sec²";
+
+  // Conditional results
+  $("firstTime").textContent = fmt(t1,2)+" sec";
+  $("secondTime").textContent = fmt(t2,2)+" sec";
+  $("firstSurvival").textContent = pct(survivalT1);
+  $("secondSurvival").textContent = pct(survivalT2);
+  $("conditional").textContent = pct(conditional);
+
+  // Interpretation
+  $("interpretation").textContent =
+    `The cloud service receives requests at an average rate of ${lambdaPerMinute} requests per minute (${fmt(lambda,5)} requests per second). The mean inter-arrival time is ${fmt(mean,3)} seconds, and its variance is ${fmt(variance,3)} seconds squared. For a time threshold of ${t} seconds, the probability that the next request arrives within this time is ${pct(pWithin)}, while the probability of waiting longer is ${pct(pLonger)}. Given that the waiting time has already exceeded ${t1} seconds, the probability that it exceeds ${t2} seconds is ${pct(conditional)}. This illustrates the memoryless property of the exponential distribution.`;
+
+  drawPDF(lambda,t);
+  drawCDF(lambda,t);
+}
+
+function setupCanvas(canvas){
+  const rect=canvas.getBoundingClientRect();
+  const ratio=window.devicePixelRatio||1;
+
+  canvas.width=rect.width*ratio;
+  canvas.height=rect.height*ratio;
+
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+
+  return {ctx,w:rect.width,h:rect.height};
+}
+
+function drawPDF(lambda,selectedT){
+  const {ctx,w,h}=setupCanvas($("pdfChart"));
+  ctx.clearRect(0,0,w,h);
+
+  const left=45,right=15,top=18,bottom=36;
+  const plotW=w-left-right;
+  const plotH=h-top-bottom;
+
+  // Display five mean waiting times on the x-axis.
+  const maxX=5/lambda;
+  const maxY=lambda*1.12;
+
+  const X=x=>left+(x/maxX)*plotW;
+  const Y=y=>top+plotH-(y/maxY)*plotH;
+
+  // Grid
+  ctx.font="10px DM Sans";
+  ctx.fillStyle="#898ba0";
+  ctx.strokeStyle="#eeedf4";
+  ctx.lineWidth=1;
+
+  for(let i=0;i<=4;i++){
+    const y=top+plotH*i/4;
+    ctx.beginPath();
+    ctx.moveTo(left,y);
+    ctx.lineTo(w-right,y);
+    ctx.stroke();
+    ctx.fillText((maxY*(1-i/4)).toFixed(2),3,y+3);
+  }
+
+  for(let i=0;i<=4;i++){
+    const x=maxX*i/4;
+    ctx.fillText(x.toFixed(2),X(x)-10,h-12);
+  }
+
+  // Left region: P(T <= t)
+  const leftEnd=Math.min(selectedT,maxX);
+
+  if(leftEnd>0){
+    ctx.beginPath();
+    ctx.moveTo(X(0),Y(0));
+
+    for(let i=0;i<=180;i++){
+      const x=leftEnd*i/180;
+      ctx.lineTo(X(x),Y(lambda*Math.exp(-lambda*x)));
+    }
+
+    ctx.lineTo(X(leftEnd),Y(0));
+    ctx.closePath();
+    ctx.fillStyle="rgba(136,120,217,.32)";
+    ctx.fill();
+  }
+
+  // Right region: P(T > t)
+  if(selectedT<maxX){
+    const start=Math.max(0,selectedT);
+    ctx.beginPath();
+    ctx.moveTo(X(start),Y(0));
+
+    for(let i=0;i<=180;i++){
+      const x=start+(maxX-start)*i/180;
+      ctx.lineTo(X(x),Y(lambda*Math.exp(-lambda*x)));
+    }
+
+    ctx.lineTo(X(maxX),Y(0));
+    ctx.closePath();
+    ctx.fillStyle="rgba(233,154,184,.42)";
+    ctx.fill();
+  }
+
+  // PDF curve
+  ctx.beginPath();
+
+  for(let i=0;i<=300;i++){
+    const x=maxX*i/300;
+    const y=lambda*Math.exp(-lambda*x);
+
+    if(i===0)ctx.moveTo(X(x),Y(y));
+    else ctx.lineTo(X(x),Y(y));
+  }
+
+  ctx.strokeStyle="#8878d9";
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  // Selected time threshold
+  if(selectedT<=maxX){
+    const px=X(selectedT);
+    const py=Y(lambda*Math.exp(-lambda*selectedT));
+
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle="#e99ab8";
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.moveTo(px,top);
+    ctx.lineTo(px,top+plotH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(px,py,5,0,Math.PI*2);
+    ctx.fillStyle="#e99ab8";
+    ctx.fill();
+    ctx.strokeStyle="white";
+    ctx.lineWidth=2;
+    ctx.stroke();
+  }
+
+  ctx.fillStyle="#77798d";
+  ctx.fillText("Waiting time (seconds)",w/2-55,h-1);
+}
+
+function drawCDF(lambda,selectedT){
+  const {ctx,w,h}=setupCanvas($("cdfChart"));
+  ctx.clearRect(0,0,w,h);
+
+  const left=45,right=15,top=18,bottom=36;
+  const plotW=w-left-right;
+  const plotH=h-top-bottom;
+
+  const maxX=5/lambda;
+  const X=x=>left+(x/maxX)*plotW;
+  const Y=y=>top+plotH-y*plotH;
+
+  ctx.font="10px DM Sans";
+  ctx.fillStyle="#898ba0";
+  ctx.strokeStyle="#eeedf4";
+
+  for(let i=0;i<=4;i++){
+    const p=i/4;
+    const y=Y(p);
+
+    ctx.beginPath();
+    ctx.moveTo(left,y);
+    ctx.lineTo(w-right,y);
+    ctx.stroke();
+
+    ctx.fillText((p*100).toFixed(0)+"%",3,y+3);
+  }
+
+  for(let i=0;i<=4;i++){
+    const x=maxX*i/4;
+    ctx.fillText(x.toFixed(2),X(x)-10,h-12);
+  }
+
+  // CDF curve
+  ctx.beginPath();
+
+  for(let i=0;i<=300;i++){
+    const x=maxX*i/300;
+    const y=1-Math.exp(-lambda*x);
+
+    if(i===0)ctx.moveTo(X(x),Y(y));
+    else ctx.lineTo(X(x),Y(y));
+  }
+
+  ctx.strokeStyle="#83b9e8";
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  // Selected time marker
+  if(selectedT<=maxX){
+    const px=X(selectedT);
+    const py=Y(1-Math.exp(-lambda*selectedT));
+
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle="#e99ab8";
+    ctx.lineWidth=1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(px,top);
+    ctx.lineTo(px,top+plotH);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(left,py);
+    ctx.lineTo(px,py);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(px,py,5,0,Math.PI*2);
+    ctx.fillStyle="#e99ab8";
+    ctx.fill();
+    ctx.strokeStyle="white";
+    ctx.lineWidth=2;
+    ctx.stroke();
+  }
+
+  ctx.fillStyle="#77798d";
+  ctx.fillText("Waiting time (seconds)",w/2-55,h-1);
+}
+
+function resetValues(){
+  $("lambda").value=defaults.lambda;
+  $("timeValue").value=defaults.timeValue;
+  $("t1").value=defaults.t1;
+  $("t2").value=defaults.t2;
+  calculate();
+}
+
+// Automatically update calculations and graphs.
+["lambda","timeValue","t1","t2"].forEach(id=>{
+  $(id).addEventListener("input",calculate);
+  $(id).addEventListener("change",calculate);
+});
+
+window.addEventListener("resize",calculate);
+
+calculate();
+</script>
+
+</body>
+</html>

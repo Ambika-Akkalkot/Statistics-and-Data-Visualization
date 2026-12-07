@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Limit Theorem | Warehouse Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f5fb;
+    color: #20243a;
+}
+
+header {
+    background: linear-gradient(120deg, #172554, #4338ca);
+    color: white;
+    padding: 35px 8%;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #dbeafe;
+    line-height: 1.6;
+}
+
+nav {
+    margin-top: 18px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 18px;
+    font-size: 14px;
+}
+
+.container {
+    width: 88%;
+    max-width: 1150px;
+    margin: 30px auto;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #312e81;
+}
+
+p {
+    line-height: 1.7;
+    color: #555;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    background: #4338ca;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 20px;
+}
+
+button:hover {
+    background: #312e81;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.metric {
+    background: #eef2ff;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.metric h3 {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.metric strong {
+    font-size: 24px;
+    color: #3730a3;
+}
+
+.chart-box {
+    height: 350px;
+    margin-top: 20px;
+}
+
+.note {
+    background: #eff6ff;
+    padding: 16px;
+    border-left: 4px solid #4338ca;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Central Limit Theorem</h1>
+    <p>Industry Application: Warehouse Processing Time Analysis</p>
+    <nav>
+        <a href="normal.html">Normal Distribution</a>
+        <a href="expo.html">Exponential Distribution</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <section class="card">
+        <h2>01. Problem Statement</h2>
+        <p>
+            A warehouse wants to understand the average time required
+            to process customer orders. Individual processing times
+            may vary. By repeatedly selecting random samples and
+            calculating their means, we can study the Central Limit
+            Theorem.
+        </p>
+
+        <div class="note">
+            <strong>Illustrative model assumptions:</strong><br>
+            Population mean = 30 minutes<br>
+            Population standard deviation = 6 minutes<br>
+            Processing times are modelled using a positively skewed
+            distribution.
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>02. Simulation Parameters</h2>
+        <p>Change the sample size and number of repeated samples.</p>
+
+        <div class="controls">
+            <div>
+                <label for="mean">Population Mean (minutes)</label>
+                <input id="mean" type="number" value="30" min="1" step="1">
+            </div>
+
+            <div>
+                <label for="sd">Population SD (minutes)</label>
+                <input id="sd" type="number" value="6" min="0.1" step="0.1">
+            </div>
+
+            <div>
+                <label for="sampleSize">Sample Size (n)</label>
+                <input id="sampleSize" type="number" value="36" min="2" max="500">
+            </div>
+
+            <div>
+                <label for="simulations">Number of Simulations</label>
+                <input id="simulations" type="number" value="1000" min="100" max="10000" step="100">
+            </div>
+        </div>
+
+        <button onclick="runSimulation()">Run CLT Simulation</button>
+    </section>
+
+    <section class="card">
+        <h2>03. Statistical Results</h2>
+
+        <div class="metrics">
+            <div class="metric">
+                <h3>Theoretical Mean</h3>
+                <strong id="theoryMean">30.00</strong>
+            </div>
+
+            <div class="metric">
+                <h3>Standard Error</h3>
+                <strong id="standardError">1.00</strong>
+            </div>
+
+            <div class="metric">
+                <h3>Simulated Mean</h3>
+                <strong id="simMean">-</strong>
+            </div>
+
+            <div class="metric">
+                <h3>Number of Samples</h3>
+                <strong id="sampleCount">1000</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>04. Distribution of Sample Means</h2>
+        <p>
+            The histogram shows the distribution of the simulated
+            sample means. The normal curve represents the theoretical
+            sampling distribution.
+        </p>
+
+        <div class="chart-box">
+            <canvas id="cltChart"></canvas>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>05. CLT Analysis</h2>
+        <div id="analysis">
+            Run the simulation to view the analysis.
+        </div>
+
+        <div class="note">
+            <strong>Central Limit Theorem:</strong>
+            As sample size increases, the distribution of sample
+            means tends towards a normal distribution, even when
+            the original population is not normally distributed,
+            under the usual independence and finite-variance conditions.
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    Statistics and Data Visualization | Program 3
+</footer>
+
+<script>
+let cltChart;
+
+function randomNormal() {
+    let u = Math.random();
+    let v = Math.random();
+
+    return Math.sqrt(-2 * Math.log(u)) *
+           Math.cos(2 * Math.PI * v);
+}
+
+// Gamma distribution sampler (shape k, scale theta)
+function randomGamma(k, theta) {
+    if (k < 1) {
+        return randomGamma(k + 1, theta) *
+               Math.pow(Math.random(), 1 / k);
+    }
+
+    let d = k - 1 / 3;
+    let c = 1 / Math.sqrt(9 * d);
+
+    while (true) {
+        let x = randomNormal();
+        let v = Math.pow(1 + c * x, 3);
+
+        if (v <= 0) continue;
+
+        let u = Math.random();
+
+        if (u < 1 - 0.0331 * Math.pow(x, 4)) {
+            return theta * d * v;
+        }
+
+        if (Math.log(u) <
+            0.5 * x * x + d * (1 - v + Math.log(v))) {
+            return theta * d * v;
+        }
+    }
+}
+
+function normalPDF(x, mean, sd) {
+    return (1 / (sd * Math.sqrt(2 * Math.PI))) *
+        Math.exp(-0.5 * Math.pow((x - mean) / sd, 2));
+}
+
+function runSimulation() {
+    const mean = Number(document.getElementById("mean").value);
+    const sd = Number(document.getElementById("sd").value);
+    const n = Number(document.getElementById("sampleSize").value);
+    const simulations = Number(document.getElementById("simulations").value);
+
+    if (!Number.isFinite(mean) || !Number.isFinite(sd) ||
+        !Number.isInteger(n) || !Number.isInteger(simulations) ||
+        mean <= 0 || sd <= 0 || n < 2 || n > 500 ||
+        simulations < 100 || simulations > 10000) {
+        alert("Enter valid values. Sample size: 2–500; simulations: 100–10000.");
+        return;
+    }
+
+    // Gamma model with the selected population mean and SD.
+    const shape = Math.pow(mean / sd, 2);
+    const scale = Math.pow(sd, 2) / mean;
+
+    const sampleMeans = [];
+
+    for (let i = 0; i < simulations; i++) {
+        let total = 0;
+
+        for (let j = 0; j < n; j++) {
+            total += randomGamma(shape, scale);
+        }
+
+        sampleMeans.push(total / n);
+    }
+
+    const simulatedMean =
+        sampleMeans.reduce((a, b) => a + b, 0) / simulations;
+
+    const standardError = sd / Math.sqrt(n);
+
+    const minValue = Math.min(...sampleMeans);
+    const maxValue = Math.max(...sampleMeans);
+
+    const binCount = 25;
+    const range = maxValue - minValue || 1;
+    const binWidth = range / binCount;
+
+    const bins = Array(binCount).fill(0);
+
+    sampleMeans.forEach(value => {
+        let index = Math.floor((value - minValue) / binWidth);
+        index = Math.min(index, binCount - 1);
+        bins[index]++;
+    });
+
+    const labels = bins.map((_, i) =>
+        (minValue + (i + 0.5) * binWidth).toFixed(2)
+    );
+
+    const normalCurve = labels.map(label =>
+        normalPDF(Number(label), mean, standardError) *
+        simulations * binWidth
+    );
+
+    document.getElementById("theoryMean").textContent =
+        mean.toFixed(2);
+
+    document.getElementById("standardError").textContent =
+        standardError.toFixed(3);
+
+    document.getElementById("simMean").textContent =
+        simulatedMean.toFixed(2);
+
+    document.getElementById("sampleCount").textContent =
+        simulations.toLocaleString();
+
+    if (cltChart) {
+        cltChart.destroy();
+    }
+
+    cltChart = new Chart(document.getElementById("cltChart"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Simulated Sample Means",
+                    data: bins,
+                    backgroundColor: "rgba(99, 102, 241, 0.65)",
+                    borderColor: "#4338ca",
+                    borderWidth: 1
+                },
+                {
+                    label: "Theoretical Normal Curve",
+                    data: normalCurve,
+                    type: "line",
+                    borderColor: "#e11d48",
+                    backgroundColor: "transparent",
+                    borderWidth: 3,
+                    pointRadius: 0,
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: "Sample Mean (minutes)"
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Frequency"
+                    }
+                }
+            }
+        }
+    });
+
+    document.getElementById("analysis").innerHTML =
+        "<p><strong>Population mean:</strong> " +
+        mean.toFixed(2) + " minutes</p>" +
+        "<p><strong>Simulated mean:</strong> " +
+        simulatedMean.toFixed(2) + " minutes</p>" +
+        "<p><strong>Theoretical standard error:</strong> " +
+        standardError.toFixed(3) + " minutes</p>" +
+        "<p>With a sample size of " + n +
+        ", the sample means are concentrated around the population mean. " +
+        "The histogram can be compared with the theoretical normal curve " +
+        "to observe the Central Limit Theorem.</p>";
+}
+
+runSimulation();
+</script>
+
+</body>
+</html>

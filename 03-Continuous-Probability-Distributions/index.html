@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Continuous Probability Distributions</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0b1020;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #26314d;
+        }
+
+        header h2 {
+            color: #65d9ff;
+        }
+
+        header span {
+            color: #aab5cc;
+            font-size: 14px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 85px 20px 55px;
+        }
+
+        .hero .tag {
+            color: #65d9ff;
+            letter-spacing: 3px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 54px);
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #65d9ff;
+        }
+
+        .hero p {
+            color: #aab5cc;
+            max-width: 680px;
+            margin: auto;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .modules {
+            max-width: 1150px;
+            margin: 20px auto 80px;
+            padding: 0 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: #151e33;
+            border: 1px solid #293956;
+            border-radius: 16px;
+            padding: 30px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: #65d9ff;
+            box-shadow: 0 12px 30px #0005;
+        }
+
+        .number {
+            color: #65d9ff;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .card h3 {
+            color: #65d9ff;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        .card p {
+            color: #aab5cc;
+            line-height: 1.7;
+            min-height: 85px;
+            font-size: 14px;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #65d9ff;
+            color: #0b1020;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .card a:hover {
+            background: #ffffff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #77849f;
+            border-top: 1px solid #26314d;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>STAT<span style="color:white;">LAB</span></h2>
+        <span>Statistics & Data Visualization</span>
+    </header>
+
+    <section class="hero">
+        <div class="tag">INDUSTRY APPLICATIONS • AIML</div>
+
+        <h1>Continuous Probability <span>Distributions</span></h1>
+
+        <p>
+            Explore the mathematics behind real-world industry problems.
+            Learn how probability distributions help solve challenges
+            in manufacturing, cloud computing, and warehouse operations.
+        </p>
+    </section>
+
+    <section class="modules">
+
+        <div class="card">
+            <div class="number">MODULE 01</div>
+            <h2>Normal Distribution</h2>
+            <h3>Manufacturing Quality Control</h3>
+            <p>
+                Explore how normal distribution helps monitor product
+                dimensions, measure variations, and maintain manufacturing
+                quality standards.
+            </p>
+            <a href="normal.html">Explore Module →</a>
+        </div>
+
+        <div class="card">
+            <div class="number">MODULE 02</div>
+            <h2>Exponential Distribution</h2>
+            <h3>Cloud Request Inter-arrival Time</h3>
+            <p>
+                Understand how exponential distribution models the time
+                between incoming cloud requests and helps analyze
+                server workloads.
+            </p>
+            <a href="expo.html">Explore Module →</a>
+        </div>
+
+        <div class="card">
+            <div class="number">MODULE 03</div>
+            <h2>Central Limit Theorem</h2>
+            <h3>Warehouse Processing Time</h3>
+            <p>
+                Discover how sample means behave as sample size increases
+                and why this theorem is useful in warehouse operations
+                and statistical decision-making.
+            </p>
+            <a href="central_limit_theorem.html">Explore Module →</a>
+        </div>
+
+    </section>
+
+    <footer>
+        Statistics and Data Visualization Lab | AIML
+    </footer>
+
+</body>
+</html>

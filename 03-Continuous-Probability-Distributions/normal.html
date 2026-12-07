@@ -1,0 +1,669 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normal Distribution</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --ink:#30334a;
+  --muted:#777b91;
+  --purple:#8878d9;
+  --pink:#e99ab8;
+  --blue:#83b9e8;
+  --mint:#83cbb5;
+  --lavender:#f0edff;
+  --rose:#fff0f5;
+  --sky:#edf7ff;
+  --green:#eaf8f1;
+  --border:#e9e8f1;
+  --white:#ffffff;
+  --shadow:0 8px 28px rgba(83,76,130,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#f8f8fc;color:var(--ink);
+  font-family:'DM Sans',sans-serif;line-height:1.6;
+}
+header{
+  padding:34px 7%;background:linear-gradient(115deg,#f0edff,#fff0f5 55%,#edf7ff);
+  border-bottom:1px solid #eeedf5;
+}
+.header-inner{max-width:1200px;margin:auto}
+.eyebrow{
+  display:inline-block;padding:6px 13px;border-radius:30px;
+  background:#fff;color:#8878d9;font-size:12px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;
+}
+h1,h2,h3{font-family:'Manrope',sans-serif;line-height:1.25}
+h1{font-size:clamp(34px,5vw,52px);margin:15px 0 8px;font-weight:800}
+header p{color:#686b83;max-width:720px;margin:0;font-size:16px}
+main{max-width:1200px;margin:30px auto;padding:0 22px 60px}
+.section{margin:28px 0}
+.section-heading{margin-bottom:17px}
+.section-heading h2{font-size:23px;margin:0 0 5px}
+.section-heading p{color:var(--muted);margin:0;font-size:14px}
+.card{
+  background:white;border:1px solid var(--border);border-radius:18px;
+  padding:22px;box-shadow:var(--shadow);
+}
+.case-grid,.grid-2,.grid-3,.metrics,.input-grid{
+  display:grid;gap:17px;
+}
+.case-grid{grid-template-columns:1.4fr 1fr}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.input-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.case-card{background:linear-gradient(135deg,#fff,#f8f5ff)}
+.case-card h3{margin:0 0 10px;font-size:18px}
+.case-card p{color:#686b83;margin:0;font-size:14px}
+.spec{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:10px 0;border-bottom:1px solid #efedf5;font-size:14px
+}
+.spec:last-child{border:0}
+.spec strong{color:#6557aa}
+.tag{
+  display:inline-block;border-radius:8px;padding:4px 9px;
+  font-size:12px;font-weight:700;background:var(--lavender);color:#7767c5
+}
+.metric{padding:18px;border-radius:16px;border:1px solid transparent}
+.metric:nth-child(1){background:var(--lavender);border-color:#e5e0ff}
+.metric:nth-child(2){background:var(--rose);border-color:#f9e1eb}
+.metric:nth-child(3){background:var(--sky);border-color:#dceefa}
+.metric:nth-child(4){background:var(--green);border-color:#d9f0e4}
+.metric .label{font-size:12px;color:#73758b;font-weight:600}
+.metric .value{font-family:'Manrope';font-size:26px;font-weight:800;margin-top:5px}
+.metric .sub{font-size:11px;color:#85879a}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:#555970}
+input{
+  width:100%;padding:11px 12px;border:1px solid #e3e1ed;
+  border-radius:10px;background:#fcfcff;color:var(--ink);
+  font:500 14px 'DM Sans';outline:none;transition:.2s
+}
+input:focus{border-color:#9c8de4;box-shadow:0 0 0 3px #eeeaff}
+.field{margin-bottom:14px}
+button{
+  border:0;border-radius:10px;padding:11px 17px;
+  font:700 13px 'DM Sans';cursor:pointer;transition:.2s
+}
+button:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:#8878d9;color:white}
+.secondary{background:#f0edff;color:#7565bf}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chart-card h3{font-size:16px;margin:0 0 3px}
+.chart-card p{font-size:12px;color:var(--muted);margin:0 0 12px}
+canvas{width:100%;height:270px;display:block}
+.chart-note{font-size:12px;color:var(--muted);margin-top:8px}
+.result-list{display:grid;gap:11px}
+.result-row{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:11px 0;border-bottom:1px solid #f0eff5;font-size:13px
+}
+.result-row:last-child{border:0}
+.result-row strong{font-family:'Manrope';font-size:14px}
+.interpretation{
+  background:linear-gradient(120deg,#f1efff,#fff4f7);
+  border:1px solid #ebe5ff;border-radius:16px;padding:20px
+}
+.interpretation h3{margin:0 0 8px;font-size:17px}
+.interpretation p{margin:0;color:#656980;font-size:14px}
+.formula{
+  background:#faf9ff;padding:13px;border-radius:10px;
+  font-family:Georgia,serif;color:#6557aa;margin:9px 0;font-size:15px;
+  overflow-wrap:anywhere
+}
+.warning{
+  display:none;padding:12px 14px;border-radius:10px;
+  background:#fff2e8;color:#a45b2b;font-size:13px;margin-top:14px
+}
+footer{text-align:center;color:#999bad;font-size:12px;padding:25px}
+@media(max-width:850px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .case-grid,.grid-3,.input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  header{padding:28px 6%}
+  main{padding:0 14px 40px}
+  .case-grid,.grid-2,.grid-3,.input-grid{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:17px}
+  canvas{height:230px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="eyebrow">Statistics & Data Visualization</span>
+    <h1>Normal Distribution</h1>
+    <p>An interactive statistical study of normal distribution using a real-world manufacturing quality control case study.</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- CASE STUDY -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>01. Case Study: Manufacturing Quality Control</h2>
+      <p>Understanding how normal distribution helps a factory maintain product quality.</p>
+    </div>
+
+    <div class="case-grid">
+      <div class="card case-card">
+        <h3>The Problem</h3>
+        <p>
+          A manufacturing factory produces precision metal shafts that must have
+          a diameter of exactly 10 mm. Due to small variations in machines,
+          materials and operating conditions, every shaft may not have the same
+          diameter.
+          <br><br>
+          The factory uses normal distribution to study these variations,
+          estimate the percentage of defective products and understand whether
+          its manufacturing process is performing well.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Manufacturing Specifications</h3>
+        <div class="spec"><span>Target diameter</span><strong>10.00 mm</strong></div>
+        <div class="spec"><span>Mean (μ)</span><strong>10.00 mm</strong></div>
+        <div class="spec"><span>Standard deviation (σ)</span><strong>0.05 mm</strong></div>
+        <div class="spec"><span>Lower limit (LSL)</span><strong>9.90 mm</strong></div>
+        <div class="spec"><span>Upper limit (USL)</span><strong>10.10 mm</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBJECTIVES -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>02. Project Objectives</h2>
+      <p>What this interactive application helps us understand.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag">01 · Analyze</span>
+        <h3>Distribution Pattern</h3>
+        <p class="chart-note">Visualize how shaft diameters are distributed around the mean using PDF and CDF curves.</p>
+      </div>
+      <div class="card">
+        <span class="tag">02 · Calculate</span>
+        <h3>Quality Assessment</h3>
+        <p class="chart-note">Calculate the probability of acceptable and defective products based on specification limits.</p>
+      </div>
+      <div class="card">
+        <span class="tag">03 · Evaluate</span>
+        <h3>Production Performance</h3>
+        <p class="chart-note">Estimate defective units, production losses and process capability using Cp and Cpk.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INPUTS -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>03. Interactive Parameter Controls</h2>
+      <p>Change the values below to observe how the distribution and results respond.</p>
+    </div>
+    <div class="card">
+      <div class="input-grid">
+        <div class="field">
+          <label for="target">Target Diameter (mm)</label>
+          <input id="target" type="number" step="0.01" value="10">
+        </div>
+        <div class="field">
+          <label for="mean">Mean (μ)</label>
+          <input id="mean" type="number" step="0.01" value="10">
+        </div>
+        <div class="field">
+          <label for="sigma">Standard Deviation (σ)</label>
+          <input id="sigma" type="number" step="0.001" value="0.05" min="0.000001">
+        </div>
+        <div class="field">
+          <label for="lsl">Lower Specification Limit (LSL)</label>
+          <input id="lsl" type="number" step="0.01" value="9.90">
+        </div>
+        <div class="field">
+          <label for="usl">Upper Specification Limit (USL)</label>
+          <input id="usl" type="number" step="0.01" value="10.10">
+        </div>
+        <div class="field">
+          <label for="xvalue">Selected Diameter (x)</label>
+          <input id="xvalue" type="number" step="0.01" value="10">
+        </div>
+        <div class="field">
+          <label for="batch">Production Batch Size</label>
+          <input id="batch" type="number" step="1" value="10000" min="1">
+        </div>
+        <div class="field">
+          <label for="cost">Cost per Defective Unit (₹)</label>
+          <input id="cost" type="number" step="1" value="50" min="0">
+        </div>
+      </div>
+      <div class="button-row">
+        <button class="primary" onclick="calculate()">Update Analysis</button>
+        <button class="secondary" onclick="resetValues()">Reset to Default</button>
+      </div>
+      <div class="warning" id="warning"></div>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>04. Statistical Results Dashboard</h2>
+      <p>Live results calculated using the selected parameters.</p>
+    </div>
+    <div class="metrics">
+      <div class="metric">
+        <div class="label">Acceptable Products</div>
+        <div class="value" id="acceptable">95.45%</div>
+        <div class="sub">Within specification limits</div>
+      </div>
+      <div class="metric">
+        <div class="label">Defective Products</div>
+        <div class="value" id="defective">4.55%</div>
+        <div class="sub">Outside specification limits</div>
+      </div>
+      <div class="metric">
+        <div class="label">PDF at Selected x</div>
+        <div class="value" id="pdfValue">7.9788</div>
+        <div class="sub">Probability density per mm</div>
+      </div>
+      <div class="metric">
+        <div class="label">CDF at Selected x</div>
+        <div class="value" id="cdfValue">50.00%</div>
+        <div class="sub">Cumulative probability</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRAPHS -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>05. Graphical Visualization</h2>
+      <p>Both graphs update automatically when you change the input parameters.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card chart-card">
+        <h3>Probability Density Function (PDF)</h3>
+        <p>Bell-shaped curve showing the probability density of shaft diameters.</p>
+        <canvas id="pdfChart"></canvas>
+        <div class="chart-note">Purple: distribution curve · Mint: acceptable region · Pink: defective regions</div>
+      </div>
+      <div class="card chart-card">
+        <h3>Cumulative Distribution Function (CDF)</h3>
+        <p>Shows the cumulative probability of a shaft diameter being less than or equal to x.</p>
+        <canvas id="cdfChart"></canvas>
+        <div class="chart-note">Blue: cumulative probability curve · Dashed line: selected diameter</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBABILITY -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>06. Probability Analysis</h2>
+      <p>Important probability calculations for the manufacturing process.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Calculated Probabilities</h3>
+        <div class="result-list">
+          <div class="result-row"><span>P(X &lt; LSL) — Below lower limit</span><strong id="below">2.275%</strong></div>
+          <div class="result-row"><span>P(X &gt; USL) — Above upper limit</span><strong id="above">2.275%</strong></div>
+          <div class="result-row"><span>P(LSL &lt; X &lt; USL) — Acceptable</span><strong id="within">95.450%</strong></div>
+          <div class="result-row"><span>P(X &lt; x) — Cumulative probability</span><strong id="selectedCDF">50.000%</strong></div>
+          <div class="result-row"><span>Z-score at selected x</span><strong id="zscore">0.000</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Process Capability</h3>
+        <div class="result-list">
+          <div class="result-row"><span>Cp — Process capability</span><strong id="cp">1.333</strong></div>
+          <div class="result-row"><span>Cpk — Process performance</span><strong id="cpk">1.333</strong></div>
+          <div class="result-row"><span>Mean compared to target</span><strong id="meanStatus">On target</strong></div>
+          <div class="result-row"><span>Distance from mean to LSL</span><strong id="leftSigma">2.00σ</strong></div>
+          <div class="result-row"><span>Distance from mean to USL</span><strong id="rightSigma">2.00σ</strong></div>
+        </div>
+        <p class="chart-note">Cp compares specification width with process spread. Cpk also considers how centred the process is.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTION IMPACT -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>07. Production Impact Estimation</h2>
+      <p>Understand how statistical quality affects a real production batch.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag">Expected output</span>
+        <h3 id="goodUnits">9,545</h3>
+        <p class="chart-note">Estimated acceptable units in the production batch.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Expected defects</span>
+        <h3 id="badUnits">455</h3>
+        <p class="chart-note">Estimated defective units in the production batch.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Estimated cost</span>
+        <h3 id="defectCost">₹22,750</h3>
+        <p class="chart-note">Estimated cost associated with defective units.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERPRETATION -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>08. Result Interpretation</h2>
+      <p>What do the calculated values tell us about the factory?</p>
+    </div>
+    <div class="interpretation">
+      <h3>Statistical Interpretation</h3>
+      <p id="interpretation">
+        Approximately 95.45% of manufactured shafts are expected to fall within
+        the acceptable diameter range. Around 4.55% may be defective.
+      </p>
+    </div>
+  </section>
+
+  <!-- THEORY -->
+  <section class="section">
+    <div class="section-heading">
+      <h2>09. Statistical Concepts Used</h2>
+      <p>The mathematical concepts behind this application.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Normal Distribution</h3>
+        <p class="chart-note">A continuous probability distribution that is symmetric around its mean. It is commonly used to model natural variations in manufacturing.</p>
+        <div class="formula">X ~ N(μ, σ²)</div>
+        <h3>Probability Density Function</h3>
+        <div class="formula">f(x) = [1 / (σ√2π)] e<sup>−(x−μ)² / 2σ²</sup></div>
+      </div>
+      <div class="card">
+        <h3>Cumulative Distribution Function</h3>
+        <p class="chart-note">The CDF gives the probability that a random variable is less than or equal to a particular value.</p>
+        <div class="formula">F(x) = P(X ≤ x)</div>
+        <h3>Z-score</h3>
+        <div class="formula">Z = (x − μ) / σ</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Normal Distribution · Interactive Statistical Case Study · Manufacturing Quality Control</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const defaults = {
+  target:10, mean:10, sigma:0.05, lsl:9.90,
+  usl:10.10, xvalue:10, batch:10000, cost:50
+};
+
+function erf(x) {
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429*t - 1.453152027)*t)
+    + 1.421413741)*t - 0.284496736)*t
+    + 0.254829592)*t*Math.exp(-x*x);
+  return sign*y;
+}
+
+function cdf(x, mean, sigma) {
+  return 0.5 * (1 + erf((x-mean)/(sigma*Math.sqrt(2))));
+}
+
+function pdf(x, mean, sigma) {
+  const z = (x-mean)/sigma;
+  return Math.exp(-0.5*z*z)/(sigma*Math.sqrt(2*Math.PI));
+}
+
+function pct(n) { return (n*100).toFixed(3) + "%"; }
+function num(n,d=3) { return Number(n).toFixed(d); }
+function money(n) {
+  return "₹" + Math.round(n).toLocaleString("en-IN");
+}
+
+function getValues() {
+  return {
+    target:Number($("target").value),
+    mean:Number($("mean").value),
+    sigma:Number($("sigma").value),
+    lsl:Number($("lsl").value),
+    usl:Number($("usl").value),
+    xvalue:Number($("xvalue").value),
+    batch:Number($("batch").value),
+    cost:Number($("cost").value)
+  };
+}
+
+function calculate() {
+  const a = getValues();
+  const warning = $("warning");
+
+  const values = Object.values(a);
+  if (values.some(v => !Number.isFinite(v))) {
+    warning.style.display = "block";
+    warning.textContent = "Please enter valid numbers in all fields.";
+    return;
+  }
+  if (a.sigma <= 0 || a.lsl >= a.usl || a.batch <= 0 ||
+      !Number.isInteger(a.batch) || a.cost < 0) {
+    warning.style.display = "block";
+    warning.textContent = "Check your inputs: σ must be positive, LSL must be less than USL, batch size must be a positive whole number, and cost cannot be negative.";
+    return;
+  }
+  if (a.target < a.lsl || a.target > a.usl) {
+    warning.style.display = "block";
+    warning.textContent = "Notice: Your target diameter is outside the specification limits.";
+  } else if (a.mean < a.lsl || a.mean > a.usl) {
+    warning.style.display = "block";
+    warning.textContent = "Notice: The process mean is outside the specification limits. This may indicate a quality issue.";
+  } else {
+    warning.style.display = "none";
+  }
+
+  const below = cdf(a.lsl,a.mean,a.sigma);
+  const upperCDF = cdf(a.usl,a.mean,a.sigma);
+  const above = 1-upperCDF;
+  const within = upperCDF-below;
+  const selectedCDF = cdf(a.xvalue,a.mean,a.sigma);
+  const density = pdf(a.xvalue,a.mean,a.sigma);
+  const z = (a.xvalue-a.mean)/a.sigma;
+  const cp = (a.usl-a.lsl)/(6*a.sigma);
+  const cpk = Math.min(
+    (a.usl-a.mean)/(3*a.sigma),
+    (a.mean-a.lsl)/(3*a.sigma)
+  );
+
+  $("acceptable").textContent = pct(within);
+  $("defective").textContent = pct(below+above);
+  $("pdfValue").textContent = num(density,4);
+  $("cdfValue").textContent = pct(selectedCDF);
+  $("below").textContent = pct(below);
+  $("above").textContent = pct(above);
+  $("within").textContent = pct(within);
+  $("selectedCDF").textContent = pct(selectedCDF);
+  $("zscore").textContent = num(z,3);
+  $("cp").textContent = num(cp,3);
+  $("cpk").textContent = num(cpk,3);
+  $("meanStatus").textContent =
+    Math.abs(a.mean-a.target)<0.000001 ? "On target" :
+    a.mean>a.target ? "Above target" : "Below target";
+  $("leftSigma").textContent = num((a.mean-a.lsl)/a.sigma,2)+"σ";
+  $("rightSigma").textContent = num((a.usl-a.mean)/a.sigma,2)+"σ";
+
+  const good = within*a.batch;
+  const bad = (below+above)*a.batch;
+  $("goodUnits").textContent = Math.round(good).toLocaleString("en-IN");
+  $("badUnits").textContent = Math.round(bad).toLocaleString("en-IN");
+  $("defectCost").textContent = money(bad*a.cost);
+
+  let qualityText = within >= 0.99
+    ? "The process produces a very high proportion of acceptable products."
+    : within >= 0.95
+    ? "The process produces a high proportion of acceptable products, but some defects may still occur."
+    : "The process has a relatively high proportion of products outside the specification limits. Process improvements may be needed.";
+
+  $("interpretation").textContent =
+    `With a mean of ${a.mean.toFixed(3)} mm and standard deviation of ${a.sigma.toFixed(3)} mm, approximately ${(within*100).toFixed(3)}% of shafts are expected to fall between ${a.lsl} mm and ${a.usl} mm. About ${(below*100).toFixed(3)}% are expected below the lower limit, and ${(above*100).toFixed(3)}% above the upper limit. ${qualityText} For a batch of ${a.batch.toLocaleString("en-IN")} units, approximately ${Math.round(bad).toLocaleString("en-IN")} defective units are expected.`;
+
+  drawPDF(a);
+  drawCDF(a);
+}
+
+function setupCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = rect.width*ratio;
+  canvas.height = rect.height*ratio;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  return {ctx,w:rect.width,h:rect.height};
+}
+
+function drawPDF(a) {
+  const {ctx,w,h} = setupCanvas($("pdfChart"));
+  ctx.clearRect(0,0,w,h);
+
+  const left=43,right=15,top=18,bottom=35;
+  const plotW=w-left-right, plotH=h-top-bottom;
+  const min=a.mean-4*a.sigma, max=a.mean+4*a.sigma;
+  const maxY=pdf(a.mean,a.mean,a.sigma)*1.18;
+  const X=x=>left+(x-min)/(max-min)*plotW;
+  const Y=y=>top+plotH-(y/maxY)*plotH;
+
+  // Grid and axis labels
+  ctx.font="10px DM Sans";
+  ctx.fillStyle="#898ba0";
+  ctx.strokeStyle="#eeedf4";
+  ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=top+plotH*i/4;
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    ctx.fillText((maxY*(1-i/4)).toFixed(1),3,y+3);
+  }
+  for(let i=0;i<=4;i++){
+    const x=min+(max-min)*i/4;
+    ctx.fillText(x.toFixed(3),X(x)-16,h-12);
+  }
+
+  // Defective and acceptable shading
+  function shade(start,end,color) {
+    const s=Math.max(start,min), e=Math.min(end,max);
+    if(s>=e)return;
+    ctx.beginPath();
+    ctx.moveTo(X(s),Y(0));
+    for(let i=0;i<=180;i++){
+      const x=s+(e-s)*i/180;
+      ctx.lineTo(X(x),Y(pdf(x,a.mean,a.sigma)));
+    }
+    ctx.lineTo(X(e),Y(0));
+    ctx.closePath();
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+  shade(min,a.lsl,"rgba(233,154,184,.32)");
+  shade(a.lsl,a.usl,"rgba(131,203,181,.38)");
+  shade(a.usl,max,"rgba(233,154,184,.32)");
+
+  // PDF curve
+  ctx.beginPath();
+  for(let i=0;i<=300;i++){
+    const x=min+(max-min)*i/300;
+    const y=pdf(x,a.mean,a.sigma);
+    if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));
+  }
+  ctx.strokeStyle="#8878d9";ctx.lineWidth=3;ctx.stroke();
+
+  // Mean line
+  ctx.setLineDash([5,4]);ctx.strokeStyle="#8878d9";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(X(a.mean),top);ctx.lineTo(X(a.mean),top+plotH);ctx.stroke();
+
+  // Selected x marker
+  if(a.xvalue>=min && a.xvalue<=max){
+    ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(X(a.xvalue),Y(pdf(a.xvalue,a.mean,a.sigma)),5,0,Math.PI*2);
+    ctx.fillStyle="#e99ab8";ctx.fill();
+    ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle="#77798d";
+  ctx.fillText("Diameter (mm)",w/2-30,h-1);
+}
+
+function drawCDF(a) {
+  const {ctx,w,h} = setupCanvas($("cdfChart"));
+  ctx.clearRect(0,0,w,h);
+
+  const left=43,right=15,top=18,bottom=35;
+  const plotW=w-left-right,plotH=h-top-bottom;
+  const min=a.mean-4*a.sigma,max=a.mean+4*a.sigma;
+  const X=x=>left+(x-min)/(max-min)*plotW;
+  const Y=y=>top+plotH-y*plotH;
+
+  ctx.font="10px DM Sans";ctx.fillStyle="#898ba0";
+  ctx.strokeStyle="#eeedf4";
+  for(let i=0;i<=4;i++){
+    const p=i/4,y=Y(p);
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    ctx.fillText((p*100).toFixed(0)+"%",3,y+3);
+  }
+  for(let i=0;i<=4;i++){
+    const x=min+(max-min)*i/4;
+    ctx.fillText(x.toFixed(3),X(x)-16,h-12);
+  }
+
+  // CDF curve
+  ctx.beginPath();
+  for(let i=0;i<=300;i++){
+    const x=min+(max-min)*i/300;
+    const y=cdf(x,a.mean,a.sigma);
+    if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));
+  }
+  ctx.strokeStyle="#83b9e8";ctx.lineWidth=3;ctx.stroke();
+
+  // Selected diameter guide
+  if(a.xvalue>=min && a.xvalue<=max){
+    const px=X(a.xvalue),py=Y(cdf(a.xvalue,a.mean,a.sigma));
+    ctx.setLineDash([5,4]);ctx.strokeStyle="#e99ab8";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,top+plotH);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(px,py);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);
+    ctx.fillStyle="#e99ab8";ctx.fill();
+    ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();
+  }
+  ctx.fillStyle="#77798d";
+  ctx.fillText("Diameter (mm)",w/2-30,h-1);
+}
+
+function resetValues() {
+  Object.entries(defaults).forEach(([key,value]) => {
+    $(key).value=value;
+  });
+  calculate();
+}
+
+// Update the results and charts whenever an input changes.
+["target","mean","sigma","lsl","usl","xvalue","batch","cost"]
+  .forEach(id => $(id).addEventListener("input",calculate));
+
+window.addEventListener("resize",calculate);
+calculate();
+</script>
+</body>
+</html>
